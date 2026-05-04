@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EF Quiz — Temas 8, 9 y 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00e676;
+    --yellow: #ffea00;
+    --red: #ff1744;
+    --blue: #2979ff;
+    --orange: #ff6d00;
+    --purple: #d500f9;
+    --dark: #0d0d0d;
+    --dark2: #1a1a1a;
+    --dark3: #252525;
+    --text: #f0f0f0;
+    --muted: #888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .screen { display:none; animation: fadeIn .35s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── HOME ── */
+  .hero {
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    background: linear-gradient(160deg, #0d0d0d 0%, #0d1420 100%);
+    position:relative; overflow:hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 30%, rgba(0,230,118,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 70%, rgba(41,121,255,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 30% at 50% 10%, rgba(213,0,249,0.05) 0%, transparent 70%);
+  }
+  .hero-label {
+    font-size:.75rem; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--green); margin-bottom:1rem;
+    border:1px solid rgba(0,230,118,.3); padding:.3rem .8rem; border-radius:999px;
+    position:relative;
+  }
+  .hero h1 {
+    font-family:'Bebas Neue', sans-serif; font-size:clamp(3.5rem,9vw,8rem);
+    line-height:.95; text-align:center; letter-spacing:.02em; position:relative;
+  }
+  .hero h1 .accent { color:var(--green); }
+  .hero h1 .accent2 { color:var(--blue); }
+  .hero h1 .accent3 { color:var(--orange); }
+  .hero-sub {
+    margin-top:1.2rem; color:var(--muted); font-size:1rem;
+    text-align:center; max-width:400px; line-height:1.6; position:relative;
+  }
+  .btn-start {
+    margin-top:2.5rem; background:var(--green); color:var(--dark);
+    font-family:'Bebas Neue'; font-size:1.4rem; letter-spacing:.1em;
+    border:none; padding:.9rem 3rem; border-radius:4px; cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
+    box-shadow:0 0 30px rgba(0,230,118,.3); position:relative;
+  }
+  .btn-start:hover { transform:scale(1.04); box-shadow:0 0 50px rgba(0,230,118,.5); }
+
+  .topics-row {
+    display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center;
+    margin-top:1.8rem; position:relative;
+  }
+  .topic-chip {
+    font-size:.72rem; letter-spacing:.12em; text-transform:uppercase;
+    padding:.28rem .75rem; border-radius:999px; border:1px solid;
+  }
+  .chip-b { color:#c0392b; border-color:rgba(192,57,43,.4); background:rgba(192,57,43,.08); }
+  .chip-v { color:#8e44ad; border-color:rgba(142,68,173,.4); background:rgba(142,68,173,.08); }
+  .chip-o { color:#e67e22; border-color:rgba(230,126,34,.4); background:rgba(230,126,34,.08); }
+
+  /* ── NAME ── */
+  #name-screen {
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:2rem;
+  }
+  #name-screen h2 { font-family:'Bebas Neue'; font-size:3rem; color:var(--green); margin-bottom:.5rem; }
+  #name-screen p { color:var(--muted); margin-bottom:2rem; text-align:center; }
+  .name-input {
+    background:var(--dark3); border:2px solid var(--dark3); color:var(--text);
+    font-family:'DM Sans'; font-size:1.2rem; padding:.8rem 1.4rem;
+    border-radius:6px; width:100%; max-width:340px; outline:none;
+    transition:border-color .2s;
+  }
+  .name-input:focus { border-color:var(--green); }
+  .btn-go {
+    margin-top:1.2rem; background:var(--green); color:var(--dark);
+    font-family:'Bebas Neue'; font-size:1.3rem; letter-spacing:.08em;
+    border:none; padding:.8rem 2.5rem; border-radius:4px; cursor:pointer;
+    transition:transform .15s;
+  }
+  .btn-go:hover { transform:scale(1.03); }
+
+  /* ── GAME ── */
+  #game-screen { min-height:100vh; padding:1.5rem 1rem 3rem; max-width:700px; margin:0 auto; }
+  .game-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem;
+  }
+  .player-tag {
+    background:var(--dark3); padding:.4rem .9rem; border-radius:999px;
+    font-size:.85rem; color:var(--muted);
+  }
+  .player-tag span { color:var(--green); font-weight:700; }
+  .score-tag {
+    background:var(--dark3); padding:.4rem .9rem; border-radius:999px;
+    font-size:.85rem; font-weight:700; color:var(--yellow);
+  }
+  .progress-bar-wrap { width:100%; background:var(--dark3); border-radius:999px; height:5px; margin-bottom:1.5rem; }
+  .progress-bar { height:5px; background:var(--green); border-radius:999px; transition:width .4s ease; }
+  .q-counter { font-size:.8rem; color:var(--muted); margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.1em; }
+  .mode-badge {
+    display:inline-block; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+    background:rgba(41,121,255,.15); color:var(--blue); border:1px solid rgba(41,121,255,.3);
+    padding:.2rem .7rem; border-radius:999px; margin-bottom:.8rem;
+  }
+  .question-box {
+    background:var(--dark2); border-radius:12px; padding:1.8rem;
+    margin-bottom:1.4rem; border:1px solid rgba(255,255,255,.05);
+  }
+  .question-text { font-size:1.15rem; line-height:1.6; font-weight:500; }
+
+  /* TEST */
+  .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  @media(max-width:480px){ .options-grid { grid-template-columns:1fr; } }
+  .opt-btn {
+    background:var(--dark3); border:2px solid transparent; color:var(--text);
+    font-family:'DM Sans'; font-size:.95rem; padding:1rem 1.2rem;
+    border-radius:8px; cursor:pointer; text-align:left; line-height:1.4;
+    transition:border-color .15s, background .15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color:var(--blue); background:rgba(41,121,255,.08); }
+  .opt-btn.correct { border-color:var(--green)!important; background:rgba(0,230,118,.1)!important; }
+  .opt-btn.wrong { border-color:var(--red)!important; background:rgba(255,23,68,.1)!important; }
+  .opt-btn:disabled { cursor:default; }
+
+  /* TRUE/FALSE */
+  .tf-wrap { display:flex; gap:1rem; }
+  .tf-btn {
+    flex:1; padding:1.4rem; font-family:'Bebas Neue'; font-size:2rem; letter-spacing:.05em;
+    border:2px solid var(--dark3); background:var(--dark3); color:var(--text);
+    border-radius:10px; cursor:pointer; transition:all .15s;
+  }
+  .tf-btn.v:hover:not(:disabled) { border-color:var(--green); color:var(--green); }
+  .tf-btn.f:hover:not(:disabled) { border-color:var(--red); color:var(--red); }
+  .tf-btn.correct { border-color:var(--green)!important; color:var(--green)!important; background:rgba(0,230,118,.08)!important; }
+  .tf-btn.wrong { border-color:var(--red)!important; color:var(--red)!important; background:rgba(255,23,68,.08)!important; }
+  .tf-btn:disabled { cursor:default; }
+
+  /* MATCH */
+  .match-container { display:flex; gap:1rem; }
+  .match-col { flex:1; display:flex; flex-direction:column; gap:.6rem; }
+  .match-col h4 { font-size:.75rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:.3rem; }
+  .match-item {
+    background:var(--dark3); border:2px solid transparent; color:var(--text);
+    font-size:.88rem; padding:.75rem 1rem; border-radius:8px; cursor:pointer;
+    transition:border-color .15s, background .15s; line-height:1.4;
+    text-align:left; font-family:'DM Sans'; width:100%;
+  }
+  .match-item:hover:not(:disabled):not(.matched-ok) { border-color:var(--blue); }
+  .match-item.selected { border-color:var(--yellow)!important; background:rgba(255,234,0,.07)!important; }
+  .match-item.matched-ok { border-color:var(--green)!important; background:rgba(0,230,118,.08)!important; opacity:.6; cursor:default; }
+  .match-item.matched-wrong { border-color:var(--red)!important; background:rgba(255,23,68,.08)!important; }
+
+  /* FILL */
+  .fill-text { font-size:1.1rem; line-height:2.6; }
+  .fill-blank {
+    display:inline-block; min-width:110px; border:none; border-bottom:2px solid var(--blue);
+    background:transparent; color:var(--text); font-family:'DM Sans'; font-size:1rem;
+    padding:.1rem .4rem; outline:none; text-align:center; transition:border-color .2s;
+  }
+  .fill-blank:focus { border-color:var(--yellow); }
+  .fill-blank.correct { border-color:var(--green)!important; color:var(--green); }
+  .fill-blank.wrong { border-color:var(--red)!important; color:var(--red); }
+  .btn-check {
+    margin-top:1.4rem; background:var(--blue); color:#fff;
+    font-family:'Bebas Neue'; font-size:1.2rem; letter-spacing:.08em;
+    border:none; padding:.7rem 2rem; border-radius:6px; cursor:pointer;
+    transition:transform .15s; display:block;
+  }
+  .btn-check:hover { transform:scale(1.03); }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top:1rem; padding:1rem 1.2rem; border-radius:8px;
+    font-size:.92rem; line-height:1.6; display:none;
+  }
+  .feedback.show { display:block; animation:fadeIn .3s ease; }
+  .feedback.ok { background:rgba(0,230,118,.08); border:1px solid rgba(0,230,118,.25); }
+  .feedback.ko { background:rgba(255,23,68,.08); border:1px solid rgba(255,23,68,.25); }
+
+  /* NEXT */
+  .btn-next {
+    margin-top:1.2rem; width:100%; background:var(--dark3); color:var(--muted);
+    font-family:'Bebas Neue'; font-size:1.25rem; letter-spacing:.08em;
+    border:2px solid var(--dark3); padding:.85rem; border-radius:8px;
+    cursor:default; transition:all .2s; display:none;
+  }
+  .btn-next.show {
+    display:block; background:transparent; border-color:var(--green);
+    color:var(--green); cursor:pointer;
+  }
+  .btn-next.show:hover { background:rgba(0,230,118,.08); }
+
+  /* ── RESULTS ── */
+  #results-screen { min-height:100vh; padding:2rem 1rem 4rem; max-width:600px; margin:0 auto; }
+  .result-hero { text-align:center; padding:3rem 1rem 2rem; }
+  .trophy { font-size:4.5rem; margin-bottom:.5rem; }
+  .result-title { font-family:'Bebas Neue'; font-size:3.5rem; line-height:1; }
+  .result-sub { color:var(--muted); margin-top:.5rem; font-size:1rem; }
+  .final-score { font-family:'Bebas Neue'; font-size:5rem; color:var(--yellow); line-height:1; margin:.8rem 0; }
+
+  .ranking-box { background:var(--dark2); border-radius:12px; overflow:hidden; margin-top:1.5rem; }
+  .ranking-head {
+    background:var(--dark3); padding:.8rem 1.2rem;
+    font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+  }
+  .rank-row {
+    display:flex; align-items:center; gap:1rem; padding:.9rem 1.2rem;
+    border-bottom:1px solid rgba(255,255,255,.04);
+    transition:background .15s;
+  }
+  .rank-row:last-child { border-bottom:none; }
+  .rank-row.me { background:rgba(0,230,118,.06); }
+  .rank-pos {
+    font-family:'Bebas Neue'; font-size:1.3rem; min-width:28px; text-align:center; color:var(--muted);
+  }
+  .rank-pos.gold { color:#ffd700; }
+  .rank-pos.silver { color:#c0c0c0; }
+  .rank-pos.bronze { color:#cd7f32; }
+  .rank-name { flex:1; font-weight:600; }
+  .rank-score { font-family:'Bebas Neue'; font-size:1.3rem; color:var(--yellow); }
+  .rank-pct { font-size:.75rem; color:var(--muted); font-family:'DM Sans'; }
+
+  .btn-replay {
+    margin-top:1.5rem; width:100%; background:var(--green); color:var(--dark);
+    font-family:'Bebas Neue'; font-size:1.4rem; letter-spacing:.1em;
+    border:none; padding:1rem; border-radius:8px; cursor:pointer;
+    transition:transform .15s; box-shadow:0 0 25px rgba(0,230,118,.25);
+  }
+  .btn-replay:hover { transform:scale(1.02); }
+</style>
+</head>
+<body>
+
+<!-- ════════════ HOME ════════════ -->
+<div id="home-screen" class="screen active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-label">Educación Física</div>
+    <h1>
+      <span class="accent">BASKET</span><br>
+      <span class="accent2">VOLEY</span><br>
+      <span class="accent3">ORIENT</span>
+    </h1>
+    <p class="hero-sub">Quiz sobre los Temas 8, 9 y 10. 27 preguntas de 4 tipos distintos.</p>
+    <div class="topics-row">
+      <span class="topic-chip chip-b">Tema 8 · Baloncesto</span>
+      <span class="topic-chip chip-v">Tema 9 · Voleibol</span>
+      <span class="topic-chip chip-o">Tema 10 · Orientación</span>
+    </div>
+    <button class="btn-start" onclick="showScreen('name-screen')">JUGAR</button>
+  </div>
+</div>
+
+<!-- ════════════ NAME ════════════ -->
+<div id="name-screen" class="screen">
+  <div id="name-screen" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;">
+    <h2 style="font-family:'Bebas Neue';font-size:3rem;color:var(--green);margin-bottom:.5rem;">¿Cómo te llamas?</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;text-align:center;">Tu nombre aparecerá en el ranking final</p>
+    <input class="name-input" id="name-input" type="text" placeholder="Tu nombre..." maxlength="24"
+      onkeydown="if(event.key==='Enter')startGame()">
+    <button class="btn-go" onclick="startGame()">EMPEZAR →</button>
+  </div>
+</div>
+
+<!-- ════════════ GAME ════════════ -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="player-tag">Jugador: <span id="hdr-name">—</span></div>
+    <div class="score-tag" id="hdr-score">0 pts</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="prog"></div></div>
+  <div class="q-counter" id="q-counter"></div>
+  <div class="mode-badge" id="mode-badge"></div>
+  <div class="question-box">
+    <div class="question-text" id="question-text"></div>
+  </div>
+  <div id="answer-area"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()"></button>
+</div>
+
+<!-- ════════════ RESULTS ════════════ -->
+<div id="results-screen" class="screen">
+  <div class="result-hero">
+    <div class="trophy" id="trophy-icon">🏆</div>
+    <div class="final-score" id="final-score">0 pts</div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+  </div>
+  <div class="ranking-box">
+    <div class="ranking-head">🏅 Clasificación</div>
+    <div id="ranking-list"></div>
+  </div>
+  <button class="btn-replay" onclick="replay()">JUGAR DE NUEVO ↺</button>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────
+let playerName='', score=0, currentIdx=0, answered=false, matchSelected=null, matchState=[];
+let questions=[];
+
+// ─── SCORES ──────────────────────────────
+function getScores(){try{return JSON.parse(localStorage.getItem('ef_t8910_scores')||'[]');}catch{return[];}}
+function saveScore(n,p){
+  let s=getScores();
+  s.push({name:n,pts:p});
+  s.sort((a,b)=>b.pts-a.pts);
+  s=s.slice(0,10);
+  try{localStorage.setItem('ef_t8910_scores',JSON.stringify(s));}catch{}
+}
+
+// ─── QUESTIONS ───────────────────────────
+const ALL_QUESTIONS = [
+
+// ══ TEMA 8: BALONCESTO ══
+
+{tema:8,mode:'test',
+ q:'¿Quién inventó el baloncesto y en qué año?',
+ opts:['James Naismith, 1891','William Morgan, 1885','Eusebio Millán, 1921','Ernst Killander, 1900'],
+ ans:0, exp:'James Naismith ideó el baloncesto en 1891 en Springfield (Massachusetts).'},
+
+{tema:8,mode:'tf',
+ q:'El sacerdote Eusebio Millán introdujo el baloncesto en España en 1921 en Barcelona.',
+ ans:true, exp:'Correcto: lo introdujo en la escuela Sant Antoni de Barcelona tras conocerlo en Cuba.'},
+
+{tema:8,mode:'test',
+ q:'¿Cuánto mide la pista de baloncesto en Europa?',
+ opts:['28 x 15 m','30 x 16 m','28,65 x 15,24 m','26 x 14 m'],
+ ans:0, exp:'En Europa la pista mide 28 x 15 metros. En EE.UU. es 28,65 x 15,24 m.'},
+
+{tema:8,mode:'tf',
+ q:'En baloncesto europeo, un partido se divide en cuatro periodos de 12 minutos cada uno.',
+ ans:false, exp:'Falso: los periodos duran 10 minutos en Europa. Los de 12 min son de la NBA.'},
+
+{tema:8,mode:'test',
+ q:'¿Cuántos puntos vale un tiro libre en baloncesto?',
+ opts:['1 punto','2 puntos','3 puntos','Depende de la distancia'],
+ ans:0, exp:'Un tiro libre siempre vale 1 punto.'},
+
+{tema:8,mode:'match',
+ q:'Relaciona cada infracción de baloncesto con su descripción:',
+ pairs:[
+   {left:'Pasos', right:'Caminar sin botar la pelota'},
+   {left:'Dobles', right:'Botar con las dos manos a la vez'},
+   {left:'Campo atrás', right:'Retroceder al campo defensivo con el balón'},
+   {left:'24 segundos', right:'Tiempo límite para atacar sin lanzar'},
+ ],
+ exp:'Pasos: no botar al caminar. Dobles: dos manos a la vez. Campo atrás: cruzar al campo defensivo. 24 s: tiempo de ataque.'},
+
+{tema:8,mode:'fill',
+ q:'Completa: En baloncesto, un enceste desde dentro de 6,25 metros vale ____ puntos, y desde fuera vale ____ puntos.',
+ sentence:'En baloncesto, un enceste desde dentro de 6,25 metros vale ____ puntos, y desde fuera vale ____ puntos.',
+ blanks:['2','3'],
+ exp:'2 puntos desde dentro de la línea de 6,25 m y 3 puntos desde fuera.'},
+
+{tema:8,mode:'test',
+ q:'¿Cuántos jugadores de cada equipo están en pista durante el juego?',
+ opts:['5 jugadores','6 jugadores','7 jugadores','4 jugadores'],
+ ans:0, exp:'Solo 5 jugadores de cada equipo juegan en pista al mismo tiempo.'},
+
+{tema:8,mode:'tf',
+ q:'En baloncesto europeo, un jugador es expulsado al acumular 5 faltas personales.',
+ ans:true, exp:'Correcto: en Europa son 5 faltas (en la NBA son 6).'},
+
+{tema:8,mode:'test',
+ q:'¿Qué posición en baloncesto es el "director del juego", suelen ser los más bajos?',
+ opts:['Base','Alero','Pívot','Escolta'],
+ ans:0, exp:'El base es el director del juego, con gran dominio del bote, el pase y la visión de juego.'},
+
+// ══ TEMA 9: VOLEIBOL ══
+
+{tema:9,mode:'test',
+ q:'¿Quién creó el voleibol y en qué año?',
+ opts:['William Morgan, 1885','James Naismith, 1891','Ernst Killander, 1900','Eusebio Millán, 1921'],
+ ans:0, exp:'William Morgan, profesor de EF, creó el voleibol en 1885 en EE.UU.'},
+
+{tema:9,mode:'tf',
+ q:'El voleibol fue deporte olímpico por primera vez en los Juegos de Tokio 1964.',
+ ans:true, exp:'Correcto: el voleibol debutó en los Juegos Olímpicos de Tokio en 1964.'},
+
+{tema:9,mode:'test',
+ q:'¿A qué altura está la red de voleibol masculino?',
+ opts:['2,43 m','2,24 m','2,00 m','2,50 m'],
+ ans:0, exp:'La red masculina está a 2,43 m. La femenina, a 2,24 m.'},
+
+{tema:9,mode:'test',
+ q:'¿A cuántos puntos se gana un set de voleibol (sets 1.° al 4.°)?',
+ opts:['25 puntos','21 puntos','15 puntos','30 puntos'],
+ ans:0, exp:'Los sets del 1.° al 4.° se ganan a 25 puntos con ventaja mínima de 2.'},
+
+{tema:9,mode:'tf',
+ q:'En voleibol, un jugador puede dar tres toques consecutivos al balón.',
+ ans:false, exp:'Falso: un jugador no puede dar más de dos toques seguidos. El equipo tiene un máximo de 3 toques.'},
+
+{tema:9,mode:'match',
+ q:'Relaciona el gesto técnico de voleibol con su descripción:',
+ pairs:[
+   {left:'Toque de antebrazos', right:'Recepción defensiva con los dos antebrazos'},
+   {left:'Colocación', right:'Toque con los dedos para preparar el remate'},
+   {left:'Remate', right:'Último golpe con la palma, el más espectacular'},
+   {left:'Bloqueo', right:'Acción defensiva para parar el balón en la red'},
+ ],
+ exp:'Antebrazos: recepción. Colocación: dedos para preparar. Remate: palma, último golpe. Bloqueo: defensa en la red.'},
+
+{tema:9,mode:'fill',
+ q:'Completa: Las medidas de una pista de voleibol interior son ____ x ____ metros.',
+ sentence:'Las medidas de una pista de voleibol interior son ____ x ____ metros.',
+ blanks:['18','9'],
+ exp:'La pista de voleibol interior mide 18 x 9 metros.'},
+
+{tema:9,mode:'test',
+ q:'¿Cuántos sets son necesarios para ganar un partido de voleibol?',
+ opts:['3 sets','2 sets','4 sets','5 sets'],
+ ans:0, exp:'Se juega al mejor de 5 sets; gana el equipo que primero llega a 3.'},
+
+{tema:9,mode:'tf',
+ q:'En voleibol, si el saque toca la red y pasa al campo contrario, es falta.',
+ ans:false, exp:'Falso: si el saque toca la red y pasa al campo contrario, el punto es válido.'},
+
+{tema:9,mode:'test',
+ q:'¿Cuántos cambios máximos se permiten por set en voleibol?',
+ opts:['6 cambios','3 cambios','12 cambios','Ilimitados'],
+ ans:0, exp:'Se permiten un máximo de 6 cambios por set en voleibol.'},
+
+// ══ TEMA 10: ORIENTACIÓN ══
+
+{tema:10,mode:'test',
+ q:'¿Quién es considerado el "padre de la orientación deportiva"?',
+ opts:['Ernst Killander','William Morgan','James Naismith','Martin Harald Kronlund'],
+ ans:0, exp:'Ernst Killander organizó la primera gran carrera en Estocolmo con más de 200 participantes.'},
+
+{tema:10,mode:'tf',
+ q:'En una carrera de orientación tipo "Score", el corredor debe encontrar los controles en un orden específico.',
+ ans:false, exp:'Falso: en la modalidad Score el corredor puede encontrar los controles en cualquier orden.'},
+
+{tema:10,mode:'test',
+ q:'¿Qué color representa el agua (ríos, pantanos) en el mapa de orientación?',
+ opts:['Azul','Verde','Marrón','Amarillo'],
+ ans:0, exp:'El azul representa todos los elementos relacionados con el agua en el mapa de orientación.'},
+
+{tema:10,mode:'match',
+ q:'Relaciona el color del mapa de orientación con lo que representa:',
+ pairs:[
+   {left:'Amarillo', right:'Zonas abiertas sin árboles'},
+   {left:'Marrón', right:'Curvas de nivel del terreno'},
+   {left:'Verde', right:'Vegetación que ralentiza el paso'},
+   {left:'Blanco', right:'Zona boscosa transitable'},
+ ],
+ exp:'Amarillo: campo abierto. Marrón: curvas de nivel. Verde: vegetación espesa. Blanco: bosque transitable.'},
+
+{tema:10,mode:'fill',
+ q:'Completa: En orientación, el elemento más importante de la carrera es el ____, y las escalas más utilizadas son 1:____ y 1:____.',
+ sentence:'En orientación, el elemento más importante de la carrera es el ____, y las escalas más utilizadas son 1:____ y 1:____.',
+ blanks:['mapa','15000','10000'],
+ exp:'El mapa es el elemento más importante. Las escalas más usadas son 1:15 000 y 1:10 000.'},
+
+{tema:10,mode:'tf',
+ q:'En una carrera de orientación puedes seguir a otro corredor para orientarte.',
+ ans:false, exp:'Falso: el reglamento prohíbe expresamente seguir a otro orientador.'},
+
+{tema:10,mode:'test',
+ q:'¿Qué ocurre si un orientador pierde la tarjeta de control?',
+ opts:['No se suele dar otra y puede ser descalificado','Se le da otra tarjeta automáticamente','Puede continuar sin ella','Recibe una penalización de tiempo'],
+ ans:0, exp:'Si se pierde la tarjeta de control, no se suele dar otra, lo que implica la descalificación.'},
+
+{tema:10,mode:'test',
+ q:'¿En qué año se introdujo la orientación deportiva en España?',
+ opts:['Alrededor de 1960','En 1971','En 1950','En 1980'],
+ ans:0, exp:'La orientación llegó a España a través de las Fuerzas Armadas alrededor de 1960.'},
+];
+
+// ─── UTILS ───────────────────────────────
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── GAME FLOW ────────────────────────────
+function startGame(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){document.getElementById('name-input').focus();return;}
+  playerName=n;
+  score=0;
+  currentIdx=0;
+  questions=shuffle(ALL_QUESTIONS);
+  document.getElementById('hdr-name').textContent=playerName;
+  document.getElementById('hdr-score').textContent='0 pts';
+  showScreen('game-screen');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false; matchSelected=null;
+  const q=questions[currentIdx];
+  const total=questions.length;
+  document.getElementById('q-counter').textContent=`Pregunta ${currentIdx+1} de ${total}`;
+  document.getElementById('prog').style.width=`${(currentIdx/total)*100}%`;
+
+  const temaColors={8:'#c0392b',9:'#8e44ad',10:'#e67e22'};
+  const color=temaColors[q.tema]||'var(--blue)';
+  const modeLabels={test:'Tipo Test',tf:'Verdadero o Falso',match:'Unir con flechas',fill:'Completar huecos'};
+  const mb=document.getElementById('mode-badge');
+  mb.textContent=`${modeLabels[q.mode]} · Tema ${q.tema}`;
+  mb.style.background=`${color}22`;
+  mb.style.color=color;
+  mb.style.borderColor=`${color}66`;
+
+  document.getElementById('question-text').textContent=q.q;
+  const fb=document.getElementById('feedback');
+  fb.className='feedback'; fb.textContent='';
+  const bn=document.getElementById('btn-next');
+  bn.className='btn-next';
+  const area=document.getElementById('answer-area');
+
+  if(q.mode==='test') renderTest(q,area);
+  else if(q.mode==='tf') renderTF(q,area);
+  else if(q.mode==='match') renderMatch(q,area);
+  else if(q.mode==='fill') renderFill(q,area);
+}
+
+function renderTest(q,area){
+  const opts=shuffle(q.opts.map((o,i)=>({text:o,origIdx:i})));
+  area.innerHTML=`<div class="options-grid">${opts.map(o=>`
+    <button class="opt-btn" data-idx="${o.origIdx}" onclick="checkTest(this,${q.ans},${JSON.stringify(q.exp).replace(/"/g,'&quot;')})">${esc(o.text)}</button>
+  `).join('')}</div>`;
+}
+function checkTest(btn,correctIdx,exp){
+  if(answered)return; answered=true;
+  const chosen=parseInt(btn.dataset.idx);
+  const isOk=chosen===correctIdx;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.idx)===correctIdx)b.classList.add('correct');
+    else if(b===btn&&!isOk)b.classList.add('wrong');
+  });
+  applyScore(isOk,exp);
+}
+
+function renderTF(q,area){
+  area.innerHTML=`<div class="tf-wrap">
+    <button class="tf-btn v" onclick="checkTF(this,true,${q.ans},'${esc(q.exp)}')">VERDADERO</button>
+    <button class="tf-btn f" onclick="checkTF(this,false,${q.ans},'${esc(q.exp)}')">FALSO</button>
+  </div>`;
+}
+function checkTF(btn,chosen,correct,exp){
+  if(answered)return; answered=true;
+  const isOk=chosen===correct;
+  document.querySelectorAll('.tf-btn').forEach(b=>{
+    b.disabled=true;
+    const isV=b.textContent.includes('VERDADERO');
+    if((isV&&correct)||(!isV&&!correct))b.classList.add('correct');
+    else if(b===btn&&!isOk)b.classList.add('wrong');
+  });
+  applyScore(isOk,exp);
+}
+
+function renderMatch(q,area){
+  matchState=q.pairs;
+  const lefts=shuffle(q.pairs.map(p=>p.left));
+  const rights=shuffle(q.pairs.map(p=>p.right));
+  area.innerHTML=`<div class="match-container">
+    <div class="match-col"><h4>Concepto</h4>${lefts.map(item=>`
+      <button class="match-item" data-side="left" data-val="${esc(item)}" onclick="selectMatch(this)">${esc(item)}</button>`).join('')}
+    </div>
+    <div class="match-col"><h4>Definición</h4>${rights.map(item=>`
+      <button class="match-item" data-side="right" data-val="${esc(item)}" onclick="selectMatch(this)">${esc(item)}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function selectMatch(btn){
+  if(btn.classList.contains('matched-ok'))return;
+  const side=btn.dataset.side,val=btn.dataset.val;
+  if(!matchSelected){
+    matchSelected={btn,side,val};
+    btn.classList.add('selected');
+    return;
+  }
+  if(matchSelected.side===side){
+    document.querySelectorAll('.match-item').forEach(b=>b.classList.remove('selected'));
+    matchSelected={btn,side,val};
+    btn.classList.add('selected');
+    return;
+  }
+  const leftVal=side==='right'?matchSelected.val:val;
+  const rightVal=side==='right'?val:matchSelected.val;
+  const leftBtn=side==='right'?matchSelected.btn:btn;
+  const rightBtn=side==='right'?btn:matchSelected.btn;
+  document.querySelectorAll('.match-item').forEach(b=>b.classList.remove('selected'));
+  matchSelected=null;
+  const correct=matchState.find(p=>p.left===leftVal&&p.right===rightVal);
+  if(correct){
+    leftBtn.classList.add('matched-ok'); leftBtn.disabled=true;
+    rightBtn.classList.add('matched-ok'); rightBtn.disabled=true;
+    if(document.querySelectorAll('.match-item:not(.matched-ok)').length===0){
+      answered=true;
+      applyScore(true,questions[currentIdx].exp);
+    }
+  } else {
+    leftBtn.classList.add('matched-wrong'); rightBtn.classList.add('matched-wrong');
+    setTimeout(()=>{leftBtn.classList.remove('matched-wrong');rightBtn.classList.remove('matched-wrong');},700);
+  }
+}
+
+function renderFill(q,area){
+  let html=q.sentence;
+  q.blanks.forEach((_,i)=>{
+    html=html.replace('____',`<input class="fill-blank" id="fill-${i}" type="text" placeholder="...">`);
+  });
+  area.innerHTML=`<div class="fill-text">${html}</div>
+    <button class="btn-check" id="btn-check" onclick="checkFill()">Comprobar</button>`;
+}
+function checkFill(){
+  if(answered)return;
+  const q=questions[currentIdx];
+  let allOk=true;
+  q.blanks.forEach((ans,i)=>{
+    const inp=document.getElementById('fill-'+i);
+    const val=inp.value.trim().toLowerCase();
+    const ok=val===ans.toLowerCase()||lev(val,ans.toLowerCase())<=1;
+    inp.classList.add(ok?'correct':'wrong');
+    inp.disabled=true;
+    if(!ok){allOk=false; inp.value=`${inp.value} → ${ans}`;}
+  });
+  const bc=document.getElementById('btn-check');
+  if(bc)bc.style.display='none';
+  answered=true;
+  applyScore(allOk,q.exp);
+}
+function lev(a,b){
+  const dp=Array(b.length+1).fill(null).map((_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    let prev=dp[0];dp[0]=i;
+    for(let j=1;j<=b.length;j++){const t=dp[j];dp[j]=a[i-1]===b[j-1]?prev:1+Math.min(prev,dp[j],dp[j-1]);prev=t;}
+  }
+  return dp[b.length];
+}
+
+function applyScore(isOk,exp){
+  if(isOk)score+=10;
+  document.getElementById('hdr-score').textContent=score+' pts';
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show '+(isOk?'ok':'ko');
+  fb.textContent=(isOk?'✅ Correcto! ':'❌ Incorrecto. ')+exp;
+  const bn=document.getElementById('btn-next');
+  bn.textContent=currentIdx+1<questions.length?'Siguiente →':'Ver resultados →';
+  bn.classList.add('show');
+}
+
+function nextQuestion(){
+  currentIdx++;
+  if(currentIdx>=questions.length)endGame();
+  else renderQuestion();
+}
+
+function endGame(){
+  saveScore(playerName,score);
+  const maxScore=questions.length*10;
+  const pct=Math.round((score/maxScore)*100);
+  const t=pct>=90?['🥇','¡Sobresaliente!','Dominas la materia.']:
+           pct>=70?['🏆','¡Muy bien!','Estás listo para el examen.']:
+           pct>=50?['🥈','Bien hecho','Repasa un poco más.']:
+                   ['📚','Sigue estudiando','Revisa los apuntes e inténtalo de nuevo.'];
+  document.getElementById('final-score').textContent=score+' pts';
+  document.getElementById('trophy-icon').textContent=t[0];
+  document.getElementById('result-title').textContent=t[1];
+  document.getElementById('result-sub').textContent=`${t[2]} (${pct}% correcto)`;
+  renderRanking();
+  showScreen('results-screen');
+}
+
+function renderRanking(){
+  const scores=getScores();
+  const pos=['gold','silver','bronze'];
+  document.getElementById('ranking-list').innerHTML=scores.length?scores.map((s,i)=>`
+    <div class="rank-row ${s.name===playerName&&s.pts===score?'me':''}">
+      <div class="rank-pos ${pos[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="rank-name">${esc(s.name)}</div>
+      <div class="rank-score">${s.pts}<span class="rank-pct"> pts</span></div>
+    </div>`).join(''):'<div style="color:var(--muted);padding:1rem">Sin puntuaciones todavía.</div>';
+}
+
+function replay(){
+  document.getElementById('name-input').value='';
+  showScreen('home-screen');
+}
+</script>
+</body>
+</html>
